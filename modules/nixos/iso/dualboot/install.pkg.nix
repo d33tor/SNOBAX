@@ -56,7 +56,6 @@
     WORK="$(mktemp -d /run/snobax-dualboot-install.XXXXXX)"
     KEY="$WORK/root.key"
 
-    # temporary key to encrypt luks; wiped later for passphrase encryption
     head -c 64 /dev/urandom > "$KEY"
 
     cleanup() {
@@ -103,9 +102,11 @@
     select_partition() {
       local prompt="$1"
       local fstype="$2"
+      local label="$3"
 
       lsblk -nrpo NAME,SIZE,FSTYPE,PARTLABEL,TYPE "$DISK" |
-        awk -v fs="$fstype" '$NF == "part" && $3 == fs' |
+        awk -v fs="$fstype" -v label="$label" \
+          '$NF == "part" && $3 == fs && $4 == label' |
         fzf \
           --prompt="$prompt: " \
           --height=40% \
@@ -115,8 +116,8 @@
         awk '{print $1}'
     }
 
-    ROOT=$(select_partition "Encrypted Linux root partition" "crypto_LUKS") || exit 1
-    ESP=$(select_partition "Linux EFI partition" "vfat") || exit 1
+    ROOT=$(select_partition "Encrypted Linux root partition" "crypto_LUKS" "nixos") || exit 1
+    ESP=$(select_partition "Linux EFI partition" "vfat" "nixos-esp") || exit 1
 
     if [[ ! -b "$ROOT" || ! -b "$ESP" ]]; then
       echo "Invalid partition selection."
@@ -159,5 +160,10 @@
     echo "============================="
 
     mnt-subvols /dev/mapper/enc "$ESP"
+
+    echo "Preparation complete. Filesystems are mounted at /mnt."
+    echo "NixOS has NOT been installed; cloning and installation are not implemented yet."
+    printf 'Planned repository: %s\nPlanned host: %s\n' "$REPOSITORY" "$HOST"
+    echo "When finished inspecting, run: umount -R /mnt && cryptsetup close enc"
   '';
 }

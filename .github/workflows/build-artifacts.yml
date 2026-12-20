@@ -1,0 +1,63 @@
+name: Artifact Builder
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build x86_64 Dualboot Installer Artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@c5a866b6ab867e88becbed4467b93592bce69f8a # v21
+
+      - name: Cache Nix builds
+        uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
+        with:
+          use-flakehub: false
+
+      - name: Build installer ISO
+        run: |
+          nix build \
+            .#packages.x86_64-linux.dualboot-iso-image \
+            --no-update-lock-file \
+            --print-build-logs
+
+      - name: Prepare ISO and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p dist
+          mapfile -t images < <(
+            find -L result/iso -maxdepth 1 -type f -name '*.iso'
+          )
+
+          if [ "${#images[@]}" -ne 1 ]; then
+            echo "Expected exactly one ISO, found ${#images[@]}." >&2
+            exit 1
+          fi
+
+          cp "${images[0]}" dist/snobax-dualboot-installer-x86_64.iso
+          (
+            cd dist
+            sha256sum snobax-dualboot-installer-x86_64.iso > SHA256SUMS
+          )
+
+      - name: Upload ISO and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: snobax-dualboot-installer-x86_64
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+

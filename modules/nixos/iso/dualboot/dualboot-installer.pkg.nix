@@ -1,6 +1,6 @@
 # custom nixos iso similar to minimal install but with additional pkgs
-{ inputs, self, ... }: {
-  flake.nixosConfigurations.installer = inputs.nixpkgs.lib.nixosSystem {
+{ inputs, ... }: {
+  flake.nixosConfigurations.dualboot-iso = inputs.nixpkgs.lib.nixosSystem {
     system = "x86_64-linux";
 
     modules = [
@@ -83,20 +83,14 @@
           parted
 
           (pkgs.callPackage ../../btrfs/mnt-subvols.pkg.nix {})
+          (pkgs.callPackage ./install.pkg.nix {})
         ];
 
         # ensures the dualboot partition definitions within the installer's
-        # /etc/snobax-repart.d environment
+        # /etc/snobax-dualboot-repart.d environment
         environment.etc."snobax-dualboot-repart.d".source =
           pkgs.callPackage ../../btrfs/systemd-repart-dualboot.pkg.nix {};
       })
     ];
-  };
-
-  perSystem = { system, lib, ... }: {
-    packages = lib.optionalAttrs (system == "x86_64-linux") {
-      installer-iso =
-        self.nixosConfigurations.installer.config.system.build.isoImage;
-    };
   };
 }
