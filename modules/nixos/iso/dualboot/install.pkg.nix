@@ -22,7 +22,7 @@
       exit 1
     fi
 
-    if [[ "$#" -ne 3 ]]; then
+    if [[ "$#" -ne 1 ]]; then
       echo "Usage: lab-d-dualboot-install DISK" >&2
       echo "Example: lab-d-dualboot-install /dev/nvme0n1"
       exit 1
