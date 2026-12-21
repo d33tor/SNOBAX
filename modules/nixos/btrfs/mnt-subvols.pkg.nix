@@ -23,6 +23,9 @@ in pkgs.writeShellApplication {
     TARGET="/mnt"
     OPTIONS="compress=zstd,noatime"
 
+    # Do not inherit a restrictive key-creation umask from the caller.
+    umask 022
+
     if mountpoint -q "$TARGET"; then
       echo "$TARGET is already mounted" >&2
       exit 1
@@ -32,6 +35,9 @@ in pkgs.writeShellApplication {
     mount -o subvolid=5 "$DEVICE" "$TARGET"
 
     trap 'umount "$TARGET"' EXIT
+
+    # Normalize the root before taking the initial blank snapshot.
+    chmod 0755 "$TARGET/@root"
 
     if [ ! -e "$TARGET/@root-blank" ]; then
       btrfs subvolume snapshot -r \
@@ -45,10 +51,16 @@ in pkgs.writeShellApplication {
       local subvolume="$1" path="$2"
       mkdir -p "$path"
       mount -o "subvol=$subvolume,$OPTIONS" "$DEVICE" "$path"
+      # Change the mounted subvolume root, not the hidden mountpoint.
+      chmod 0755 "$path"
     }
 
     # Mount root before creating mountpoints for the remaining subvolumes.
     mount_subvolume '@root' "$TARGET"
+
+    # /var is a parent directory, not a separately mounted subvolume.
+    mkdir -p "$TARGET/var"
+    chmod 0755 "$TARGET/var"
 
     ${lib.concatStringsSep "\n" (
       lib.mapAttrsToList (name: path:

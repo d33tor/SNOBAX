@@ -50,16 +50,22 @@
       exit 1
     fi
 
-    umask 077
+    # Normal permissions for filesystem preparation. mktemp still creates
+    # a private (0700) directory for the temporary key.
+    umask 022
     WORK="$(mktemp -d /run/lab-d-dualboot-install.XXXXXX)"
     KEY="$WORK/root.key"
-
-    head -c 64 /dev/urandom > "$KEY"
 
     cleanup() {
       rm -f "$KEY"
     }
     trap cleanup EXIT
+
+    # Restrict the key file to 0600 without affecting subsequent commands.
+    (
+      umask 077
+      head -c 64 /dev/urandom > "$KEY"
+    )
 
     echo "======================="
     echo "Current disk layout:   "
