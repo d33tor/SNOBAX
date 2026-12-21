@@ -23,14 +23,12 @@
     fi
 
     if [[ "$#" -ne 3 ]]; then
-      echo "Usage: lab-d-dualboot-install DISK REPOSITORY HOST" >&2
-      echo "Example: lab-d-dualboot-install /dev/nvme0n1 https://github.com/you/config my-machine"
+      echo "Usage: lab-d-dualboot-install DISK" >&2
+      echo "Example: lab-d-dualboot-install /dev/nvme0n1"
       exit 1
     fi
 
     DISK="$(readlink -f "$1")"
-    REPOSITORY="$2"
-    HOST="$3"
 
     if [[ ! -b "$DISK" ]]; then
       echo "Not a block device: $DISK" >&2
@@ -162,8 +160,6 @@
     mnt-subvols /dev/mapper/enc "$ESP"
 
     echo "Preparation complete. Filesystems are mounted at /mnt."
-    echo "NixOS has NOT been installed; cloning and installation are not implemented yet."
-    printf 'Planned repository: %s\nPlanned host: %s\n' "$REPOSITORY" "$HOST"
-    echo "When finished inspecting, run: umount -R /mnt && cryptsetup close enc"
+    echo "NixOS has NOT been installed; cloning and installation are a separate manual step."
   '';
 }
