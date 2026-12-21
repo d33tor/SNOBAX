@@ -1,5 +1,5 @@
 { pkgs }: pkgs.writeShellApplication {
-  name = "snobax-dualboot-install";
+  name = "lab-d-dualboot-install";
 
   runtimeInputs = with pkgs; [
     btrfs-progs
@@ -23,8 +23,8 @@
     fi
 
     if [[ "$#" -ne 3 ]]; then
-      echo "Usage: snobax-dualboot-install DISK REPOSITORY HOST" >&2
-      echo "Example: snobax-dualboot-install /dev/nvme0n1 https://github.com/you/config my-machine"
+      echo "Usage: lab-d-dualboot-install DISK REPOSITORY HOST" >&2
+      echo "Example: lab-d-dualboot-install /dev/nvme0n1 https://github.com/you/config my-machine"
       exit 1
     fi
 
@@ -53,7 +53,7 @@
     fi
 
     umask 077
-    WORK="$(mktemp -d /run/snobax-dualboot-install.XXXXXX)"
+    WORK="$(mktemp -d /run/lab-d-dualboot-install.XXXXXX)"
     KEY="$WORK/root.key"
 
     head -c 64 /dev/urandom > "$KEY"
@@ -70,7 +70,7 @@
 
     echo "Proposed repart changes:"
     systemd-repart \
-      --definitions=/etc/snobax-dualboot-repart.d \
+      --definitions=/etc/lab-d-dualboot-repart.d \
       --key-file="$KEY" \
       --dry-run=yes \
       "$DISK"
@@ -84,7 +84,7 @@
     fi
 
     systemd-repart \
-      --definitions=/etc/snobax-dualboot-repart.d \
+      --definitions=/etc/lab-d-dualboot-repart.d \
       --key-file="$KEY" \
       --dry-run=no \
       "$DISK"

@@ -46,16 +46,16 @@ jobs:
             exit 1
           fi
 
-          cp "${images[0]}" dist/snobax-dualboot-installer-x86_64.iso
+          cp "${images[0]}" dist/lab-d-dualboot-installer-x86_64.iso
           (
             cd dist
-            sha256sum snobax-dualboot-installer-x86_64.iso > SHA256SUMS
+            sha256sum lab-d-dualboot-installer-x86_64.iso > SHA256SUMS
           )
 
       - name: Upload ISO and checksum
         uses: actions/upload-artifact@v4
         with:
-          name: snobax-dualboot-installer-x86_64
+          name: lab-d-dualboot-installer-x86_64
           path: dist/
           if-no-files-found: error
           compression-level: 0

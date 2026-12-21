@@ -7,42 +7,14 @@
       "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
 
       ({ pkgs, lib, ... }: {
-        networking.hostName = "snobax-dualboot-installer";
+        networking.hostName = "lab-d-dualboot-installer";
 
         users.motd = lib.mkForce ''
-                             .:.
-                             +#.
-                  ............*..........
-                .:---========+++++=======--:.
-            ..:=++**+*====--------===+++*#*+==:..
-           .:=+*#*+==============-::::--+*###*+=:.
-          .=:#+-:::::..:++++++::::::::::::-****:-=.
-          .::::.:::::::..::::..:::::::::::::::::..
-             ..:::::::::.......:::::::::::::::
-               ..::::::::..:::::::::::::::::..
-                 .::-----:::::::-----::::::.
-                  ..:::---::::::----:::-...
-                    .-:---::--::==--:::.
-                    .:--=*#:-::##%=---..
-                    .::-##%:-::*##=---=
-                    .:--=#+:-:-=+=----.
-                  ..:::---::-::-=---:-:..
-                 ..::::::::::::-----:::::.
-                .:::::::::.:::::---:::::::..
-             ....:.::::::...::.:::::::::::::...
-           .=:.....:..........::::::::::.::::::..
-           .=-:::::...............:::::::::-=:-:.
-            .-++-::::..::=++++++=::::::::++++=.
-             ..=****++++*******************+=.
-                .**######*###############*+.
-                 ..:#####%%%#%%%%%%%%##*..
-                         ..........
+          Welcome to lab-d dualboot installer...
 
-          Welcome to Snobax dualboot installer...
-
-          Install:  sudo snobax-dualboot-install
+          Install:  sudo lab-d-dualboot-install
           Disks:    lsblk -f
-          Repart:   /etc/snobax-dualboot-repart.d
+          Repart:   /etc/lab-d-dualboot-repart.d
 
         '';
 
@@ -63,8 +35,8 @@
         ];
 
         # ensures the dualboot partition definitions within the installer's
-        # /etc/snobax-dualboot-repart.d environment
-        environment.etc."snobax-dualboot-repart.d".source =
+        # /etc/lab-d-dualboot-repart.d environment
+        environment.etc."lab-d-dualboot-repart.d".source =
           pkgs.callPackage ../../btrfs/systemd-repart-dualboot.pkg.nix {};
       })
     ];
