@@ -1,19 +1,18 @@
 { inputs, ... }: {
-  flake.modules.nixos.niri = { ... }: {
+  flake.modules.nixos.niri = { pkgs, ... }: {
     imports = [
       inputs.niri.nixosModules.niri
     ];
 
-    programs.niri.enable = true;
+    programs.niri = {
+      enable = true;
+      package = pkgs.niri;
+    };
   };
 
   flake.modules.homeManager.niri-config = { ... }: let
     mod = "Ctrl+Alt";
   in {
-    imports = [
-      inputs.niri.homeModules.niri
-    ];
-
     programs.alacritty.enable = true;
     programs.fuzzel.enable = true;
 
